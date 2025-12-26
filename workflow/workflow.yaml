@@ -1,0 +1,24 @@
+main:
+  params: [input]
+  steps:
+
+  - ingest_weather:
+      call: http.post
+      args:
+        url: ${input}
+        auth:
+          type: OIDC
+        headers:
+          Content-Type: application/json
+        body: {}
+
+  - run_merge_procedure:
+      call: googleapis.bigquery.v2.jobs.insert
+      args:
+        projectId: "enterprise-data-onboarding"
+        body:
+          configuration:
+            query:
+              query: |
+                CALL weather_dwh.run_weather_merge();
+              useLegacySql: false
